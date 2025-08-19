@@ -34,6 +34,25 @@
     <link rel="stylesheet" href="assets/css/style.css" />
     <!-- RESPONSIVE CSS -->
     <link rel="stylesheet" href="assets/css/responsive.css">
+    
+    <!-- SMOOTH SCROLLING CSS -->
+    <style>
+        /* Smooth scrolling */
+        html {
+            scroll-behavior: smooth;
+        }
+        
+        /* Scroll offset for fixed header */
+        section[id] {
+            scroll-margin-top: 80px;
+        }
+        
+        /* Navigation active state */
+        .navigation a.active {
+            color: #007bff;
+        }
+    </style>
+    
     <!-- HTML5 shim and Respond.js IE8 support of HTML5 elements and media queries -->
     <!-- WARNING: Respond.js doesn't work if you view the page via file:// -->
     <!--[if lt IE 9]>
@@ -94,8 +113,7 @@
                                 <ul class="navigation onepage clearfix">
                                     <li><a class="nav-link-click" href="index.html">Home</a></li>
                                     <li><a class="nav-link-click" href="about.html">about</a></li>
-                                    <li><a class="nav-link-click" href="service.html">services</a></li>
-                                    <li><a class="nav-link-click" href="works.html">works</a></li>
+                                    <li><a class="nav-link-click" href="#works">works</a></li>
                                     <li><a class="nav-link-click" href="contact.html">Contact</a></li>
                                 </ul>
                             </div>
@@ -169,7 +187,7 @@
     </section>
     <!-- / END ABOUT DESIGN AREA -->
     <!-- START PORTFOLIO DESIGN AREA -->
-    <section id="portfolio" class="projects-area">
+    <section id="works" class="projects-area">
         <div class="container">
             <div class="container-inner">
                 <div class="row">
@@ -336,6 +354,92 @@
     <script src="assets/js/custom.js"></script>
     <!-- SCRIPT JS-->
     <script src="assets/js/script.js"></script>
+    
+    <!-- SMOOTH SCROLLING JS -->
+    <script>
+        // Smooth scrolling for navigation links
+        document.addEventListener('DOMContentLoaded', function() {
+            // Get all anchor links
+            const links = document.querySelectorAll('a[href^="#"]');
+            
+            // Also specifically target the works link to override any existing handlers
+            const worksLink = document.querySelector('a[href="#works"]');
+            
+            // Function to handle smooth scrolling
+            function handleSmoothScroll(e, targetId) {
+                e.preventDefault();
+                e.stopPropagation();
+                
+                const targetSection = document.querySelector(targetId);
+                
+                if (targetSection) {
+                    const headerHeight = 80; // Adjust based on your header height
+                    const targetPosition = targetSection.offsetTop - headerHeight;
+                    
+                    window.scrollTo({
+                        top: targetPosition,
+                        behavior: 'smooth'
+                    });
+                    
+                    // Update active navigation
+                    updateActiveNavigation(targetId);
+                    
+                    console.log('Scrolling to:', targetId);
+                }
+            }
+            
+            // Add event listeners to all anchor links
+            links.forEach(link => {
+                link.addEventListener('click', function(e) {
+                    const targetId = this.getAttribute('href');
+                    handleSmoothScroll(e, targetId);
+                });
+            });
+            
+            // Specifically handle the works link to ensure it works
+            if (worksLink) {
+                worksLink.addEventListener('click', function(e) {
+                    handleSmoothScroll(e, '#works');
+                }, true); // Use capture phase to override other handlers
+            }
+            
+            // Highlight active navigation based on scroll position
+            const sections = document.querySelectorAll('section[id]');
+            const navLinks = document.querySelectorAll('.navigation a[href^="#"]');
+            
+            function updateActiveNavigation(activeId) {
+                navLinks.forEach(link => {
+                    link.classList.remove('active');
+                    if (link.getAttribute('href') === activeId) {
+                        link.classList.add('active');
+                    }
+                });
+            }
+            
+            function highlightNavigation() {
+                let current = '';
+                const scrollPosition = window.pageYOffset + 100;
+                
+                sections.forEach(section => {
+                    const sectionTop = section.offsetTop;
+                    const sectionHeight = section.offsetHeight;
+                    
+                    if (scrollPosition >= sectionTop && scrollPosition < sectionTop + sectionHeight) {
+                        current = '#' + section.getAttribute('id');
+                    }
+                });
+                
+                if (current) {
+                    updateActiveNavigation(current);
+                }
+            }
+            
+            window.addEventListener('scroll', highlightNavigation);
+            highlightNavigation(); // Initial call
+            
+            console.log('Smooth scrolling initialized - Works navigation ready!');
+        });
+    </script>
 </body>
 
 </html>
